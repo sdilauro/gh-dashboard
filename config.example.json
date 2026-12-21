@@ -1,0 +1,12 @@
+{
+  "bot": { "login": "my-review-bot", "name": "reviewbot" },
+  "reviewers": {
+    "Dev Review": ["dev-login-1", "dev-login-2"],
+    "QA Review": ["qa-login"]
+  },
+  "artifacts": false,
+  "builds": false,
+  "uiPaths": ["src/ui/"],
+  "appPaths": ["src/", "android/", "ios/"],
+  "notShipped": ["__tests__/", "\\.test\\.[jt]sx?$", "\\.md$", "^docs/"]
+}

@@ -1,0 +1,7 @@
+#!/bin/sh
+# Forced command of the GitHub Actions deploy key: only syncs /opt/tablero and restarts the service.
+case "$SSH_ORIGINAL_COMMAND" in
+  restart) systemctl restart tablero && systemctl --no-pager --lines=5 status tablero ;;
+  "rsync --server"*) exec rrsync /opt/tablero ;;
+  *) echo "denied" >&2; exit 1 ;;
+esac

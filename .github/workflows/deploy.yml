@@ -1,0 +1,29 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure SSH
+        run: |
+          install -m 700 -d ~/.ssh
+          echo "$DEPLOY_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          echo "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+        env:
+          DEPLOY_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+      # The key is restricted on the VPS (deploy/tablero-deploy): it can only sync /opt/tablero and restart the service.
+      - name: Sync and restart
+        run: |
+          SSH="ssh -i ~/.ssh/id_deploy -o IdentitiesOnly=yes -p ${{ secrets.DEPLOY_PORT }}"
+          rsync -rltz --delete --exclude .git --exclude .github --exclude .env --exclude data/ -e "$SSH" ./ "root@${{ secrets.DEPLOY_HOST }}:/"
+          $SSH "root@${{ secrets.DEPLOY_HOST }}" restart

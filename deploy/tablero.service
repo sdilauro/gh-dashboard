@@ -1,0 +1,18 @@
+[Unit]
+Description=Tablero (GitHub review requests dashboard)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/tablero
+ExecStart=/usr/bin/node src/server.js
+Environment=NODE_ENV=production
+Environment=PORT=3400
+Environment=BASE_URL=https://tablero.example.com
+Environment=DATA_DIR=/var/lib/tablero
+EnvironmentFile=/etc/tablero.env
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target
